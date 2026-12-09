@@ -3,13 +3,21 @@ const asyncErrorBoundary = require("../errors/asyncErrorBoundary");
 const methodNotAllowed = require("../errors/methodNotAllowed");
 
 async function reviewExists(request, response, next) {
-  // TODO: Write your code here
+  const { reviewId } = request.params;
+  const review = await service.read(reviewId);
+  if (review) {
+    response.locals.review = review;
+    return next();
+  }
+  return next({ status: 404, message: `Review cannot be found.` });
 
   next({ });
 }
 
 async function destroy(request, response) {
-  // TODO: Write your code here
+  const { reviewId } = request.params;
+  await service.destroy(reviewId);
+  response.sendStatus(204);
 
 }
 
@@ -34,7 +42,12 @@ function noMovieIdInPath(request, response, next) {
 }
 
 async function update(request, response) {
-  // TODO: Write your code here
+  const updatedReview = {
+    ...request.body.data,
+    review_id: response.locals.review.review_id,
+  };
+  const data = await service.update(updatedReview);
+  response.json({ data });
 
 }
 
